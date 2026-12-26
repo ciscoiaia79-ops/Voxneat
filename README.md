@@ -59,12 +59,20 @@ through the [Kaleyra AndroidDeepFilterNet](https://github.com/KaleyraVideo/Andro
 library (Apache-2.0), consumed from Maven Central as
 `io.github.kaleyravideo:android-deepfilternet:0.0.8`.
 
-Provenance of bundled binaries: the Kaleyra AAR downloaded from Maven
-Central at build time contains the DeepFilterNet model (~8 MB, in
-`res/raw`) and the native library `libdf.so` for arm64-v8a and
-armeabi-v7a, built from the DeepFilterNet Rust code. No AAR, model, or
-native binaries are stored in this repository; they come from the
-published Maven Central artifact.
+Voxneat loads the official DeepFilterNet3 model (lookahead of 2 frames,
+20 ms: `df_lookahead = 2`, `conv_lookahead = 2`) instead of the causal
+lookahead-0 model bundled by Kaleyra for live calls; since Voxneat
+processes already-recorded files, the extra delay does not matter and
+the official configuration cleans better. The official model archive
+(~8 MB, ONNX graphs plus `config.ini`, MIT OR Apache-2.0) is stored in
+`app/src/main/res/raw/deepfilternet3_oficial` and fed to the library
+through a custom model loader.
+
+Provenance of other bundled binaries: the Kaleyra AAR downloaded from
+Maven Central at build time contains the native library `libdf.so` for
+arm64-v8a and armeabi-v7a, built from the DeepFilterNet Rust code. No
+AAR or native binaries are stored in this repository; they come from
+the published Maven Central artifact.
 
 ## License
 

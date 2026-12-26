@@ -29,8 +29,8 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.kaleyra.noise_filter.DefaultDeepFilterModelLoader;
 import com.kaleyra.noise_filter.dispatcher.StandardDispatchers;
+import com.kaleyra.noise_filter.model_loader.DeepFilterModelLoader;
 import com.rikorose.deepfilternet.NativeDeepFilterNet;
 
 import java.util.ArrayList;
@@ -522,7 +522,7 @@ public class MainActivity extends Activity {
             try {
                 long t0 = System.currentTimeMillis();
                 dfn = new NativeDeepFilterNet(this, 30f,
-                        StandardDispatchers.INSTANCE, new DefaultDeepFilterModelLoader());
+                        StandardDispatchers.INSTANCE, new ModeloOficialLoader());
                 CountDownLatch listo = new CountDownLatch(1);
                 dfn.onModelLoaded(d -> { listo.countDown(); return kotlin.Unit.INSTANCE; });
                 if (!listo.await(30, TimeUnit.SECONDS))
@@ -533,21 +533,34 @@ public class MainActivity extends Activity {
                 if (frame <= 0) frame = 960;
                 ByteBuffer buf = ByteBuffer.allocateDirect(frame);
                 buf.order(ByteOrder.LITTLE_ENDIAN);
-                short[] out = new short[originalPcm.length];
                 int hop = frame / 2; // bytes -> muestras PCM16
-                for (int pos = 0; pos < originalPcm.length; pos += hop) {
+                // Modelo oficial DeepFilterNet3 con lookahead de 2 cuadros
+                // (20 ms): la salida viene retardada. Como se procesa un
+                // archivo ya grabado, se antepone silencio (calienta el
+                // modelo y absorbe el retardo) y se anade silencio al final
+                // para vaciar la cola; luego se recorta el tramo util,
+                // descontando los 960 muestras (20 ms) del lookahead.
+                int antes = 5760;   // 120 ms de silencio inicial
+                int despues = 4800; // 100 ms para vaciar la cola
+                int total = antes + originalPcm.length + despues;
+                short[] extendido = new short[total];
+                for (int pos = 0; pos < total; pos += hop) {
                     buf.clear();
                     for (int j = 0; j < hop; j++) {
-                        int idx = pos + j;
-                        buf.putShort(idx < originalPcm.length ? originalPcm[idx] : 0);
+                        int idx = pos + j - antes;
+                        buf.putShort(idx >= 0 && idx < originalPcm.length
+                                ? originalPcm[idx] : 0);
                     }
                     buf.rewind();
                     dfn.processFrame(buf);
                     buf.rewind();
-                    for (int j = 0; j < hop && pos + j < out.length; j++) {
-                        out[pos + j] = buf.getShort();
+                    for (int j = 0; j < hop && pos + j < total; j++) {
+                        extendido[pos + j] = buf.getShort();
                     }
                 }
+                short[] out = new short[originalPcm.length];
+                // Recorte descontando el lookahead (2 cuadros = 960 muestras)
+                System.arraycopy(extendido, antes + 960, out, 0, out.length);
                 limpioPcm = out;
                 archivoLimpio = new File(getCacheDir(), nombreArchivo + "-limpio.wav");
                 escribirWav(archivoLimpio, limpioPcm);
@@ -572,6 +585,32 @@ ponerEstado("hecho", String.format("%.1f", ms / 1000f));
                 if (dfn != null) try { dfn.release(); } catch (Throwable ignored) {}
             }
         }).start();
+    }
+
+    /**
+     * Carga el modelo oficial DeepFilterNet3 de Rikorose (lookahead de
+     * 2 cuadros = 20 ms, df_lookahead=2 y conv_lookahead=2 en su
+     * config.ini), en vez del modelo causal (lookahead 0) que trae la
+     * libreria Kaleyra para llamadas en vivo. Voxneat procesa archivos
+     * ya grabados, asi que el retardo extra no importa y limpia mejor.
+     * La interfaz es una funcion suspend de Kotlin; desde Java basta
+     * devolver los bytes directamente.
+     */
+    private class ModeloOficialLoader implements DeepFilterModelLoader {
+        @Override
+        public Object load(android.content.Context ctx,
+                           kotlin.coroutines.Continuation<? super byte[]> cont) {
+            try (InputStream in = ctx.getResources()
+                    .openRawResource(R.raw.deepfilternet3_oficial);
+                 ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                byte[] tmp = new byte[65536];
+                int n;
+                while ((n = in.read(tmp)) > 0) bos.write(tmp, 0, n);
+                return bos.toByteArray();
+            } catch (Exception e) {
+                throw new RuntimeException("no pude leer el modelo oficial", e);
+            }
+        }
     }
 
     private void reproducir(File f) {
