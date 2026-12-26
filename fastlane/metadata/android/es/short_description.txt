@@ -1,0 +1,1 @@
+Quita el ruido de fondo de un WAV ya grabado, sin conexión, en tu teléfono.

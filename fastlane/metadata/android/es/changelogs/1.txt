@@ -1,0 +1,1 @@
+Primera versión pública: escoge un WAV ya grabado, limpia el ruido de fondo en el teléfono con DeepFilterNet, compara antes/despues y comparte el WAV limpio. Bilingüe ES/EN, totalmente sin conexión.

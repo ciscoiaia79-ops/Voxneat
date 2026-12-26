@@ -1,0 +1,5 @@
+Voxneat removes background noise from a WAV file you have already recorded — street traffic, wind, room hum — right on your phone, with no account and no internet connection. WAV in, WAV out.
+
+Pick a WAV (or share one to Voxneat from WhatsApp, your recorder, or Files), tap CLEAN AUDIO, and the DeepFilterNet neural network cleans it on-device. Listen to Original vs Clean, adjust the strength, and share the clean WAV at 48 kHz, ready for radio or messaging apps. Your original file is never modified.
+
+One screen, large type, no scrolling. Bilingual Spanish/English interface. No ads, no trackers, no analytics.

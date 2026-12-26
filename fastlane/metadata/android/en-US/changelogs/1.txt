@@ -1,0 +1,1 @@
+First public release: pick a recorded WAV, clean background noise on-device with DeepFilterNet, compare before/after, share the clean WAV. Bilingual ES/EN, fully offline.

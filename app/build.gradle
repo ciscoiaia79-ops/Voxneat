@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.ciscoiaia79_ops.voxneat'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.ciscoiaia79_ops.voxneat'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // DeepFilterNet noise suppression for Android (Apache-2.0).
+    // Downloaded from Maven Central at build time; no AAR or native
+    // binaries are stored in this repository. The AAR bundles the
+    // DeepFilterNet model (~8 MB) and libdf.so (arm64/arm32).
+    implementation 'io.github.kaleyravideo:android-deepfilternet:0.0.8'
+}

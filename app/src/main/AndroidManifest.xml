@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.ciscoiaia79_ops.voxneat">
+    <application
+        android:label="Voxneat"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:allowBackup="true">
+        <activity
+            android:name=".MainActivity"
+            android:label="Voxneat"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Aparecer en el menu Compartir de Android (WhatsApp,
+                 grabadora, archivos) cuando se comparte un audio.
+                 audio/* cubre audio/wav y el resto de audios; la app
+                 avisa si el archivo recibido no es WAV. -->
+            <intent-filter android:label="Voxneat">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+            <intent-filter android:label="Voxneat">
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
+        <!-- Sirve el WAV limpio al compartir con MIME audio/x-wav y
+             nombre .wav, para que WhatsApp lo reciba como audio y no
+             como BIN. Solo con permiso concedido por el intent. -->
+        <provider
+            android:name=".CompartirProvider"
+            android:authorities="io.github.ciscoiaia79_ops.voxneat.compartir"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

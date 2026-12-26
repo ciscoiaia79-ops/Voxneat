@@ -1,0 +1,5 @@
+Voxneat quita el ruido de fondo de un archivo WAV que ya grabaste — tráfico, viento, zumbido de la sala — directamente en tu teléfono, sin cuenta y sin conexión a internet. Entra WAV, sale WAV.
+
+Escoge un WAV (o compártelo a Voxneat desde WhatsApp, tu grabadora o Archivos), toca LIMPIAR AUDIO y la red neuronal DeepFilterNet lo limpia en el propio teléfono. Escucha Original contra Limpio, ajusta la intensidad y comparte el WAV limpio a 48 kHz, listo para radio o mensajería. Tu archivo original nunca se toca.
+
+Una sola pantalla, letra grande, sin scroll. Interfaz bilingüe español/inglés. Sin publicidad, sin rastreadores.
